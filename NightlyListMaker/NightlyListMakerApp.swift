@@ -1,21 +1,24 @@
-//
-//  NightlyListMakerApp.swift
-//  NightlyListMaker
-//
-//  Created by Tejas Patel on 8/9/25.
-//
-
 import SwiftUI
-import CoreData
 
 @main
 struct NightlyListMakerApp: App {
-    let persistenceController = PersistenceController.shared
+    @StateObject private var store = ListStore()
 
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .environment(\.managedObjectContext, persistenceController.container.viewContext)
+                .environmentObject(store)
+                .preferredColorScheme(.dark)
+        }
+        .commands {
+            CommandMenu("Nightly List") {
+                Button("Copy Plan") { store.copyPlanToClipboard() }.keyboardShortcut("c", modifiers: [.command, .shift])
+                Button("Export JSON…") { store.exportJSON() }.keyboardShortcut("e", modifiers: [.command, .shift])
+                Button("Import JSON…") { store.importJSON() }.keyboardShortcut("i", modifiers: [.command, .shift])
+                Divider()
+                Button("Print…") { store.printPlan() }.keyboardShortcut("p", modifiers: [.command, .shift])
+                Button("Clear Plan") { store.clearPlan() }.keyboardShortcut(.delete, modifiers: [.command, .shift])
+            }
         }
     }
 }
